@@ -21,10 +21,14 @@
   <p id="msg">Se não voltar sozinho em alguns segundos, verifique se o app está aberto no computador.</p>
 </div>
 <script>
-  // Esta página só repassa a autorização da Shopee para o app que roda no computador.
-  var APP = "http://localhost:8765/callback";
-  var q = location.search;
-  if (q.indexOf("code=") > -1) {
+  // Esta página só repassa a autorização da Shopee para o app (no computador ou na internet).
+  // Se o app estiver no Railway, ele manda o próprio endereço em ?app=...; senão volta para o computador.
+  var params = new URLSearchParams(location.search);
+  var app = params.get("app") || "";
+  var APP = /^https:\/\/[a-z0-9-]+\.up\.railway\.app$/i.test(app) ? app + "/callback" : "http://localhost:8765/callback";
+  params.delete("app");
+  var q = "?" + params.toString();
+  if (params.has("code")) {
     location.replace(APP + q);
   } else {
     document.getElementById("msg").innerHTML =
